@@ -47,7 +47,12 @@ public class PcanInterface : IDisposable
         }
         IsConnected = true;
         _running    = true;
-        _rxThread   = new Thread(RxLoop) { IsBackground = true, Name = "PCAN-RX" };
+        _rxThread   = new Thread(RxLoop)
+        {
+            IsBackground = true,
+            Name = "PCAN-RX",
+            Priority = ThreadPriority.AboveNormal
+        };
         _rxThread.Start();
         StatusChanged?.Invoke("Connected");
         return true;
@@ -124,7 +129,7 @@ public class PcanInterface : IDisposable
                 }
                 else if (status == TPCANStatus.PCAN_ERROR_QRCVEMPTY)
                 {
-                    Thread.Sleep(2);
+                    Thread.Sleep(0);
                 }
                 else if ((status & TPCANStatus.PCAN_ERROR_BUSOFF) != 0)
                 {

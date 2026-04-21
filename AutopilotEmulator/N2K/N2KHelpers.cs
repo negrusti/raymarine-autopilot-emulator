@@ -6,6 +6,8 @@ namespace AutopilotEmulator.N2K;
 
 public static class N2KHelpers
 {
+    public const uint PGN_VESSEL_HEADING         = 0x1F112; // 127250 - standard NMEA 2000 vessel heading
+    public const uint PGN_WIND_DATA              = 0x1FD02; // 130306 - standard NMEA 2000 wind data
     // Raymarine proprietary PGNs (all PDU2 / broadcast, PF=0xFF)
     public const uint PGN_PILOT_WIND_DATUM       = 0xFF41; // 65345 - wind angle + trim
     public const uint PGN_PILOT_RESPONSE_LEVEL   = 0xFF42; // 65346 - response level + limits
@@ -16,6 +18,7 @@ public static class N2KHelpers
     public const uint PGN_PILOT_MODE_STATUS      = 0xFF63; // 65379 - mode + status + LOS  ← presence detection
     // Standard N2K (PDU1, addressed)
     public const uint PGN_GROUP_FUNCTION         = 0x1ED00; // 126208 - commands from MFD
+    public const uint PGN_PILOT_CONFIGURATION    = 0x1EF00; // 126720 - Raymarine pilot configuration
     public const uint PGN_ISO_REQUEST            = 0xEA00;  // 59904
     public const uint PGN_ISO_ADDRESS_CLAIM      = 0xEE00;  // 60928
     public const uint PGN_PRODUCT_INFO          = 0x1F014;  // 126996
@@ -94,9 +97,12 @@ public static class N2KHelpers
         PGN_PILOT_LOCKED_HEADING => "LOCKED_HDG",
         PGN_PILOT_MODE_STATUS    => "MODE_STATUS",
         PGN_GROUP_FUNCTION       => "GROUP_FUNC",
+        PGN_PILOT_CONFIGURATION  => "PILOT_CFG",
         PGN_ISO_REQUEST          => "ISO_REQUEST",
         PGN_ISO_ADDRESS_CLAIM    => "ADDR_CLAIM",
         PGN_PRODUCT_INFO         => "PRODUCT_INFO",
+        PGN_VESSEL_HEADING       => "VESSEL_HEADING",
+        PGN_WIND_DATA            => "WIND_DATA",
         _                        => $"0x{pgn:X5}"
     };
 }

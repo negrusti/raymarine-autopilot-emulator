@@ -193,6 +193,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Mode"/>
@@ -211,16 +212,20 @@
                         <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource FieldValue}"
                                    Text="{Binding CurrentHdgDisplay}"/>
 
-                        <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Level of Svc"/>
+                        <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Wind Angle"/>
                         <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource FieldValue}"
+                                   Text="{Binding WindAngleDisplay}" Foreground="#FFD27F"/>
+
+                        <TextBlock Grid.Row="5" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Level of Svc"/>
+                        <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource FieldValue}"
                                    Text="{Binding LevelOfService}"/>
 
-                        <TextBlock Grid.Row="5" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Response Level"/>
-                        <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource FieldValue}"
+                        <TextBlock Grid.Row="6" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Response Level"/>
+                        <TextBlock Grid.Row="6" Grid.Column="1" Style="{StaticResource FieldValue}"
                                    Text="{Binding ResponseLevel}"/>
 
-                        <TextBlock Grid.Row="6" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Status Mask"/>
-                        <TextBlock Grid.Row="6" Grid.Column="1" Style="{StaticResource FieldValue}"
+                        <TextBlock Grid.Row="7" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Status Mask"/>
+                        <TextBlock Grid.Row="7" Grid.Column="1" Style="{StaticResource FieldValue}"
                                    Text="{Binding StatusBitmask, StringFormat='0x{0:X8}'}"/>
                     </Grid>
 

@@ -11,9 +11,15 @@ public class AutopilotState
     public ushort LockedHeading { get; set; } = 0;      // 1/10000 rad
     public ushort CurrentHeading{ get; set; } = 0;      // 1/10000 rad
     public ushort WindAngle     { get; set; } = 0xFFFF; // 1/10000 rad
-    public byte   ResponseLevel { get; set; } = 5;
+    public byte   WindType      { get; set; } = 0;
+    public ushort VesselHullType{ get; set; } = 0x5205;
+    public bool   AutoTurnEnabled { get; set; } = true;
+    public byte   CompassLinearisationProgress { get; set; } = 0;
+    public byte   ResponseLevel { get; set; } = 1;
     public byte   ResponseMin   { get; set; } = 1;
     public byte   ResponseMax   { get; set; } = 9;
+    public short  MaxCompassDeviation { get; set; } = 0;
+    public ushort AutoTurnTimeout { get; set; } = 30;
     public uint   StatusBitmask { get; set; } = 0;
     public byte   SourceAddress { get; set; } = 0x23;   // default pilot CAN addr
 

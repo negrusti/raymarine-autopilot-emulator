@@ -11,6 +11,16 @@ namespace AutopilotEmulator.N2K;
 /// </summary>
 public static class RaymarineMessages
 {
+    public const byte PilotConfigListPropId = 0x6B;
+    private const byte PilotConfigPropId = 0x6C;
+    private const byte PilotConfigReplyMfrByte1 = 0x9F;
+    private const ushort PilotConfigItemWindType = 0x500F;
+    private const ushort PilotConfigItemVesselHullType = 0x5016;
+    private const ushort PilotConfigItemCompassLinearisationProgress = 0x5023;
+    private const ushort PilotConfigItemAutoTurnEnabled = 0x5026;
+    private const ushort PilotConfigItemMaxCompassDeviation = 0x501A;
+    private const ushort PilotConfigItemAutoTurnTimeout = 0x5027;
+
     // ──────────────────────────────────────────────────────────
     //  PGN 0xFF63 — Pilot Mode + Status + Level-of-Service
     //  This is the PRESENCE DETECTION PGN: MFD detects pilot
@@ -191,6 +201,114 @@ public static class RaymarineMessages
 
         ushort hdg = (ushort)(payload[15] | (payload[16] << 8));
         return (hdg, true);
+    }
+
+    public static (byte propId, ushort itemCode, bool valid) DecodePilotConfigurationRequest(byte[] payload)
+    {
+        if (payload.Length != 21)
+            return (0, 0, false);
+
+        if (payload[0] != 0x00 || payload[1] != 0x00 || payload[2] != 0xEF || payload[3] != 0x01)
+            return (0, 0, false);
+
+        if (payload[10] != 0x04 || payload[11] != 0x01 || payload[12] != 0x3B || payload[13] != 0x07)
+            return (0, 0, false);
+
+        byte propId = payload[17];
+        if (payload[14] != 0x03 || payload[15] != 0x04 || payload[16] != 0x04 ||
+            (propId != PilotConfigListPropId && propId != PilotConfigPropId) ||
+            payload[18] != 0x05)
+            return (0, 0, false);
+
+        ushort itemCode = (ushort)(payload[19] | (payload[20] << 8));
+        return (propId, itemCode, true);
+    }
+
+    public static byte[] EncodePilotConfigurationEnum(ushort itemCode, byte value)
+    {
+        return
+        [
+            N2KHelpers.MFR_BYTE0,
+            PilotConfigReplyMfrByte1,
+            PilotConfigPropId,
+            (byte)(itemCode & 0xFF),
+            (byte)(itemCode >> 8),
+            0x01,
+            0x01,
+            0x00,
+            value
+        ];
+    }
+
+    public static byte[] EncodePilotConfigurationHullType(ushort hullType)
+    {
+        return
+        [
+            N2KHelpers.MFR_BYTE0,
+            PilotConfigReplyMfrByte1,
+            PilotConfigPropId,
+            (byte)(PilotConfigItemVesselHullType & 0xFF),
+            (byte)(PilotConfigItemVesselHullType >> 8),
+            0x01,
+            0x02,
+            0x00,
+            (byte)(hullType & 0xFF),
+            (byte)(hullType >> 8)
+        ];
+    }
+
+    public static byte[] EncodePilotConfigurationSignedAngle(ushort itemCode, short value)
+    {
+        return
+        [
+            N2KHelpers.MFR_BYTE0,
+            PilotConfigReplyMfrByte1,
+            PilotConfigPropId,
+            (byte)(itemCode & 0xFF),
+            (byte)(itemCode >> 8),
+            0x03,
+            0x02,
+            0x00,
+            (byte)(value & 0xFF),
+            (byte)((ushort)value >> 8)
+        ];
+    }
+
+    public static byte[] EncodePilotConfigurationTime(ushort itemCode, ushort value)
+    {
+        return
+        [
+            N2KHelpers.MFR_BYTE0,
+            PilotConfigReplyMfrByte1,
+            PilotConfigPropId,
+            (byte)(itemCode & 0xFF),
+            (byte)(itemCode >> 8),
+            0x02,
+            0x02,
+            0x00,
+            (byte)(value & 0xFF),
+            (byte)(value >> 8)
+        ];
+    }
+
+    public static byte[] EncodePilotConfigurationList(ushort itemCode, params ushort[] values)
+    {
+        var payload = new byte[6 + values.Length * 2];
+        payload[0] = N2KHelpers.MFR_BYTE0;
+        payload[1] = PilotConfigReplyMfrByte1;
+        payload[2] = PilotConfigListPropId;
+        payload[3] = (byte)(itemCode & 0xFF);
+        payload[4] = (byte)(itemCode >> 8);
+        payload[5] = (byte)values.Length;
+
+        for (int i = 0; i < values.Length; i++)
+        {
+            int offset = 6 + (i * 2);
+            payload[offset] = (byte)(values[i] & 0xFF);
+            payload[offset + 1] = (byte)(values[i] >> 8);
+        }
+
+        return payload;
     }
 
     // ──────────────────────────────────────────────────────────
