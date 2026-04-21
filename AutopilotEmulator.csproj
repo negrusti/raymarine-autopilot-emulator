@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>AutopilotEmulator</RootNamespace>
     <AssemblyName>AutopilotEmulator</AssemblyName>
+    <Version>0.1.0</Version>
     <Platforms>x64</Platforms>
   </PropertyGroup>
   <ItemGroup>

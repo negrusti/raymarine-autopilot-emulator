@@ -1,0 +1,67 @@
+name: Build and Release Autopilot Emulator
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore AutopilotEmulator.sln
+
+      - name: Build Solution
+        run: |
+          msbuild AutopilotEmulator.sln /p:Configuration=Release /p:Platform=x64 /p:DebugType=None /p:GenerateSatelliteAssemblies=false
+
+      - name: Create Release ZIP
+        run: |
+          New-Item -ItemType Directory -Path artifacts -Force | Out-Null
+          Compress-Archive -Path "bin\x64\Release\net8.0-windows\*" -DestinationPath "artifacts\AutopilotEmulator.zip"
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Autopilot Emulator
+          path: artifacts/AutopilotEmulator.zip
+
+      - name: Extract Version
+        shell: pwsh
+        run: |
+          [xml]$csproj = Get-Content ./AutopilotEmulator.csproj
+          $version = $csproj.Project.PropertyGroup.Version
+          if (-not $version) {
+              $version = $csproj.Project.PropertyGroup.AssemblyVersion
+          }
+          if (-not $version) {
+              throw "No Version or AssemblyVersion found in AutopilotEmulator.csproj"
+          }
+          "version=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Upload Release Artifact to GitHub
+        uses: ncipollo/release-action@v1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag: v${{ env.version }}
+          name: Autopilot Emulator v${{ env.version }}
+          artifacts: artifacts/AutopilotEmulator.zip
+          allowUpdates: true
+          replacesArtifacts: true
